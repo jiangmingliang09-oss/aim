@@ -37,9 +37,9 @@ button{font:inherit;font-size:14px;border:1px solid #4f4e60;color:#eeecf7;backgr
  const mb=x=>(x/1048576).toFixed(1)+' MB';
  let payload;
  try{
-  const response=await fetch('./aim.bin?v=b99e23e3e4866937',{referrerPolicy:'no-referrer',credentials:'omit'});
+  const response=await fetch('./aim.bin?v=d874dc1f7a9456bc',{referrerPolicy:'no-referrer',credentials:'omit'});
   if(!response.ok)throw Error('download');
-  const full=Number(response.headers.get('content-length'))||16524909;
+  const full=Number(response.headers.get('content-length'))||16884833;
   if(!response.body)payload=await response.arrayBuffer();
   else{
    const reader=response.body.getReader();const chunks=[];let bytes=0;
