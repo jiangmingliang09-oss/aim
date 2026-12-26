@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="data:,">
+<title>AIM · AI in Motion</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#09090b;color:#f1f1f6;font-family:Inter,"Microsoft YaHei",Arial,sans-serif;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+main{width:min(400px,82vw)}header{display:flex;align-items:center;gap:14px}svg{height:34px;width:auto}
+small{color:#afa9c4;letter-spacing:.18em;font:500 12px/1.25 Consolas,monospace;letter-spacing:.14em}
+h1{font-size:clamp(22px,5vw,26px);letter-spacing:-.035em;font-weight:550;line-height:1.4;margin:46px 0 14px}
+p{color:#aaa9b5;font-size:14px;line-height:1.75;min-height:50px;margin:14px 0}
+.track{height:3px;background:#25232d;overflow:hidden}#fill{width:0;height:100%;background:linear-gradient(90deg,#81d0ff,#b896ff,#ffc0ed);transition:width .16s}
+button{font:inherit;font-size:14px;border:1px solid #4f4e60;color:#eeecf7;background:#201f29;border-radius:8px;padding:9px 18px;cursor:pointer}
+[hidden]{display:none!important}
+</style></head>
+<body><main><header><svg class="aim-name" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 24" width="68" height="24" fill="currentColor" role="img" aria-label="AIM">
+    <title>AIM</title>
+    <path fill-rule="evenodd" d="M0 24V11a11 11 0 0 1 22 0v13h-5v-6H5v6ZM5 13h12v-2a6 6 0 0 0-12 0ZM26 0h5v5h-5ZM26 8h5v16h-5ZM35 5h5v19h-5ZM40 0h4.5a9.5 9.5 0 0 1 7 3.08A9.5 9.5 0 0 1 68 9.5V24h-5V9.5a4.5 4.5 0 0 0-9 0V24h-5V9.5A4.5 4.5 0 0 0 44.5 5H40Z"/>
+  </svg><small>AI IN MOTION</small></header>
+<h1 id="state">正在打开动效案例库</h1><div class="track" id="track"><div id="fill"></div></div>
+<p id="detail" role="status">正在连接 GitHub Pages…</p>
+<button type="button" id="retry" hidden>重新加载</button><noscript>使用案例库需要浏览器开启 JavaScript。</noscript></main>
+<script>
+(async()=>{
+ const el=id=>document.getElementById(id);
+ const error=(title,description,again=false)=>{
+  el('state').textContent=title;el('detail').textContent=description;el('track').hidden=true;
+  el('retry').hidden=!again;el('retry').onclick=()=>location.reload();
+ };
+ const parts=/^#([A-Za-z0-9_-]{43})(?:\.[a-zA-Z0-9_-]*)?$/.exec(location.hash);
+ if(!parts){window.addEventListener('hashchange',()=>location.reload());return error('请使用完整的专属链接','请从保存的 AIM 专属链接打开，网址需包含 # 后的全部内容。')}
+ if(!crypto.subtle||!window.DecompressionStream)return error('请使用新版浏览器','推荐用最新版 Chrome、Edge、Firefox 或 Safari 打开专属链接。');
+ const mb=x=>(x/1048576).toFixed(1)+' MB';
+ let payload;
+ try{
+  const response=await fetch('./aim.bin?v=b99e23e3e4866937',{referrerPolicy:'no-referrer',credentials:'omit'});
+  if(!response.ok)throw Error('download');
+  const full=Number(response.headers.get('content-length'))||16524909;
+  if(!response.body)payload=await response.arrayBuffer();
+  else{
+   const reader=response.body.getReader();const chunks=[];let bytes=0;
+   while(true){
+    const {done,value}=await reader.read();if(done)break;chunks.push(value);bytes+=value.length;
+    el('fill').style.width=Math.min(96,96*bytes/full)+'%';el('detail').textContent=mb(bytes)+' / '+mb(full);
+   }
+   payload=await new Blob(chunks).arrayBuffer();
+  }
+ }catch{return error('案例库暂时没有加载完成','请检查网络连接，然后再试一次。',true)}
+ let block;
+ try{
+  const data=Uint8Array.from(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',data,'AES-GCM',false,['decrypt']);
+  block=await crypto.subtle.decrypt({name:'AES-GCM',iv:payload.slice(0,12)},key,payload.slice(12));
+ }catch{return error('无法打开案例库','请确认专属链接完整，或使用最新的专属链接。',true)}
+ try{
+  el('fill').style.width='100%';el('detail').textContent='正在准备案例预览…';
+  const unpacked=new Blob([block]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const page=await new Response(unpacked).text();
+  if(!page.toLowerCase().startsWith('<!doctype html>'))throw Error('invalid');
+  document.open();document.write(page);document.close();
+ }catch{if(el('state'))error('浏览器未能载入演示','请用新版浏览器重新打开。',true)}
+})();
+</script></body></html>
