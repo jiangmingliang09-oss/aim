@@ -20,7 +20,7 @@ button{font:inherit;font-size:14px;border:1px solid #4f4e60;color:#eeecf7;backgr
 <body><main><header><svg class="aim-name" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 24" width="68" height="24" fill="currentColor" role="img" aria-label="AIM">
     <title>AIM</title>
     <path fill-rule="evenodd" d="M0 24V11a11 11 0 0 1 22 0v13h-5v-6H5v6ZM5 13h12v-2a6 6 0 0 0-12 0ZM26 0h5v5h-5ZM26 8h5v16h-5ZM35 5h5v19h-5ZM40 0h4.5a9.5 9.5 0 0 1 7 3.08A9.5 9.5 0 0 1 68 9.5V24h-5V9.5a4.5 4.5 0 0 0-9 0V24h-5V9.5A4.5 4.5 0 0 0 44.5 5H40Z"/>
-  </svg><small>AI IN MOTION</small></header>
+  </svg></header>
 <h1 id="state">正在打开动效案例库</h1><div class="track" id="track"><div id="fill"></div></div>
 <p id="detail" role="status">正在连接 GitHub Pages…</p>
 <button type="button" id="retry" hidden>重新加载</button><noscript>使用案例库需要浏览器开启 JavaScript。</noscript></main>
@@ -37,9 +37,9 @@ button{font:inherit;font-size:14px;border:1px solid #4f4e60;color:#eeecf7;backgr
  const mb=x=>(x/1048576).toFixed(1)+' MB';
  let payload;
  try{
-  const response=await fetch('./aim.bin?v=d874dc1f7a9456bc',{referrerPolicy:'no-referrer',credentials:'omit'});
+  const response=await fetch('./aim.bin?v=bccd9ad94866f749',{referrerPolicy:'no-referrer',credentials:'omit'});
   if(!response.ok)throw Error('download');
-  const full=Number(response.headers.get('content-length'))||16884833;
+  const full=Number(response.headers.get('content-length'))||16884835;
   if(!response.body)payload=await response.arrayBuffer();
   else{
    const reader=response.body.getReader();const chunks=[];let bytes=0;
